@@ -17,6 +17,14 @@ def connect(path="stillup.db"):
     """)
     # Holds one row while the monitor runs. next_check_at is NULL during a round.
     db.execute("CREATE TABLE IF NOT EXISTS monitor (id INTEGER PRIMARY KEY, next_check_at TEXT)")
+    # Sites added from the page. The default ones are in check.py.
+    db.execute("CREATE TABLE IF NOT EXISTS sites (id INTEGER PRIMARY KEY, url TEXT NOT NULL UNIQUE)")
+    # Holds one row: where the checks are sent from. Empty if the last lookup failed.
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS location (
+            id INTEGER PRIMARY KEY, ip TEXT NOT NULL, city TEXT, country TEXT, provider TEXT
+        )
+    """)
     return db
 
 
@@ -53,3 +61,35 @@ def clear_monitor(db):
 def get_monitor(db):
     row = db.execute("SELECT next_check_at FROM monitor").fetchone()
     return {"running": row is not None, "next_check_at": row["next_check_at"] if row else None}
+
+
+def added_sites(db):
+    return [row["url"] for row in db.execute("SELECT url FROM sites ORDER BY id DESC")]
+
+
+def add_site(db, url):
+    db.execute("INSERT OR IGNORE INTO sites (url) VALUES (?)", (url,))
+    db.commit()
+
+
+def remove_site(db, url):
+    """Stop checking a site. Its old checks stay saved. Returns False if it wasn't there."""
+    removed = db.execute("DELETE FROM sites WHERE url = ?", (url,)).rowcount
+    db.commit()
+    return removed > 0
+
+
+def get_location(db):
+    row = db.execute("SELECT ip, city, country, provider FROM location").fetchone()
+    return dict(row) if row else None
+
+
+def set_location(db, location):
+    if location is None:
+        db.execute("DELETE FROM location")
+    else:
+        db.execute(
+            "INSERT OR REPLACE INTO location (id, ip, city, country, provider) VALUES (1, ?, ?, ?, ?)",
+            (location["ip"], location["city"], location["country"], location["provider"]),
+        )
+    db.commit()

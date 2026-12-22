@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { AddSite } from "./AddSite";
+import { MyLocation } from "./MyLocation";
+import { RemoveSite } from "./RemoveSite";
+import { Stat } from "./Stat";
 import { type Check, type Monitor, type Site, useApi } from "./useApi";
 
 const STALE_MS = 3 * 60 * 1000;
@@ -7,15 +11,17 @@ const time = (check: Check) => new Date(check.checked_at).toLocaleTimeString();
 const reason = (check: Check) => check.error ?? `status ${check.status}`;
 
 export function App() {
-  const { data: sites, failed } = useApi<Site[]>("/api/sites");
+  const { data: sites, failed, reload } = useApi<Site[]>("/api/sites");
 
   return (
     <main>
       <h1>stillup</h1>
       <Summary sites={sites} failed={failed} />
+      <MyLocation />
+      <AddSite onAdded={reload} />
       <ul className="grid">
         {sites?.map((site) => (
-          <Card key={site.url} site={site} />
+          <Card key={site.url} site={site} onRemoved={reload} />
         ))}
       </ul>
     </main>
@@ -58,7 +64,9 @@ function Summary({ sites, failed }: { sites: Site[] | null; failed: boolean }) {
   );
 }
 
-function Card({ site }: { site: Site }) {
+function Card({ site, onRemoved }: { site: Site; onRemoved: () => void }) {
+  const name = site.url.replace("https://", "");
+
   const upChecks = site.history.filter((check) => check.is_up);
   const times = upChecks.map((check) => check.ms ?? 0);
   const uptime = Math.floor((upChecks.length / site.history.length) * 100);
@@ -69,8 +77,9 @@ function Card({ site }: { site: Site }) {
       <h2>
         <span className={site.is_up ? "dot up" : "dot down"} />
         <a href={site.url} target="_blank" rel="noreferrer">
-          {site.url.replace("https://", "")}
+          {name}
         </a>
+        {site.removable && <RemoveSite url={site.url} name={name} onRemoved={onRemoved} />}
       </h2>
 
       {/* A new check has a new id, so React remakes this element and the flash plays again. */}
@@ -103,15 +112,6 @@ function Bars({ checks, slowest }: { checks: Check[]; slowest: number }) {
           title={`${time(check)}: ${check.is_up ? `${check.ms} ms` : reason(check)}`}
         />
       ))}
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
     </div>
   );
 }

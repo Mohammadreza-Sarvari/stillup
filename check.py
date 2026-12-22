@@ -3,6 +3,7 @@ import asyncio
 import httpx
 
 import db
+from location import get_location
 
 SITES = [
     "https://github.com",
@@ -18,6 +19,15 @@ SITES = [
     "https://vercel.com",
     "https://figma.com",
 ]
+
+
+def all_sites(database):
+    """Sites added from the page, newest first, then the default ones."""
+    return db.added_sites(database) + SITES
+
+
+def new_client():
+    return httpx.AsyncClient(timeout=5, follow_redirects=True)
 
 
 async def check(client, url):
@@ -43,8 +53,11 @@ def show(result):
 
 
 async def check_all(database):
-    async with httpx.AsyncClient(timeout=5, follow_redirects=True) as client:
-        for site in SITES:
+    async with new_client() as client:
+        location = await get_location(client, db.get_location(database))
+        db.set_location(database, location)
+
+        for site in all_sites(database):
             result = await check(client, site)
             show(result)
             db.save(database, result)

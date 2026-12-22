@@ -6,6 +6,7 @@
   --card: light-dark(#ffffff, #1b2320);
   --up: light-dark(#17804d, #3fbf7f);
   --down: light-dark(#c4352b, #f0685d);
+  --here: light-dark(#e0a800, #f5c542);
   background: light-dark(#f8faf9, #141a17);
   color: var(--text);
   font: 16px/1.5 system-ui, sans-serif;
@@ -33,6 +34,115 @@ p {
 
 .notice {
   color: var(--down);
+}
+
+.location {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-size: 0.875rem;
+}
+
+.location .dot {
+  margin-top: 0.35rem;
+}
+
+.location dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 3rem;
+  margin: 0;
+}
+
+.location p {
+  margin: 0;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.add input {
+  flex: 1;
+  min-width: 0;
+  max-width: 20rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.button {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--text);
+  color: var(--card);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button.quiet {
+  background: var(--line);
+  color: var(--text);
+}
+
+.button.danger {
+  background: var(--down);
+}
+
+dialog {
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 400;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.dialog-body {
+  padding: 1.25rem;
+}
+
+.dialog-body h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.dialog-body p {
+  margin: 0 0 1rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.add .notice {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .grid {
@@ -117,6 +227,30 @@ p {
   background: var(--down);
 }
 
+.here {
+  background: var(--here);
+}
+
+.remove {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.25rem -0.375rem -0.25rem auto;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--line);
+  color: var(--down);
+}
+
 .result {
   margin: 0.75rem 0 0;
   color: var(--text);
@@ -168,12 +302,13 @@ p {
   font-size: 0.875rem;
 }
 
-.card dt {
+dt {
   color: var(--muted);
 }
 
-.card dd {
+dd {
   margin: 0;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 

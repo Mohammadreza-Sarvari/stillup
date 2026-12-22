@@ -9,7 +9,7 @@ dev:
 	@$(MAKE) -j3 start api web
 
 start:
-	@.venv/bin/python monitor.py
+	@.venv/bin/watchfiles --filter python ".venv/bin/python monitor.py" .
 
 check:
 	@.venv/bin/python check.py
