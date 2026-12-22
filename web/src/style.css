@@ -1,0 +1,185 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1c2420, #e6ebe8);
+  --muted: light-dark(#5c6862, #97a39d);
+  --line: light-dark(#dde3e0, #2b3430);
+  --card: light-dark(#ffffff, #1b2320);
+  --up: light-dark(#17804d, #3fbf7f);
+  --down: light-dark(#c4352b, #f0685d);
+  background: light-dark(#f8faf9, #141a17);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+p {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.notice {
+  color: var(--down);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+
+.card.is-down {
+  border-color: var(--down);
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.card a {
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card a:hover {
+  text-decoration: underline;
+}
+
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  position: relative;
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: pulse 2s ease-out infinite;
+}
+
+.dot.down::after {
+  animation-duration: 1s;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.up {
+  background: var(--up);
+}
+
+.down {
+  background: var(--down);
+}
+
+.result {
+  margin: 0.75rem 0 0;
+  color: var(--text);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  animation: flash 1.5s ease-out;
+}
+
+.is-down .result {
+  color: var(--down);
+}
+
+.detail {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes flash {
+  from {
+    color: var(--up);
+  }
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 3rem;
+  margin-top: 1rem;
+}
+
+.bar {
+  flex: 1;
+  max-width: 0.75rem;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.card dl {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+
+.card dt {
+  color: var(--muted);
+}
+
+.card dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot::after,
+  .result {
+    animation: none;
+  }
+}
